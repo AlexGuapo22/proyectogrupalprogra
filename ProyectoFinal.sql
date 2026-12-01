@@ -1,11 +1,20 @@
 
 
 
+-- Este script se puede ejecutar varias veces: crea solo lo que falta y actualiza los procedimientos.
+-- NOTA: las llamadas de prueba (EXEC ...) estan comentadas a proposito.
+-- Usan IDs fijos y, en una base nueva, dan errores de llave foranea.
+-- Si quieren probar un procedimiento, quiten el '--' de esa linea despues de crear todo.
+
+IF DB_ID('BancoUH') IS NULL CREATE DATABASE BancoUH;
+GO
+
 USE BancoUH;
 GO
 
 
 
+IF OBJECT_ID('Usuarios', 'U') IS NULL
 CREATE TABLE Usuarios
 (
     UsuarioID          INT IDENTITY(1,1) PRIMARY KEY,
@@ -14,6 +23,7 @@ CREATE TABLE Usuarios
     Telefono           VARCHAR(20)
 );
 
+IF OBJECT_ID('Equipos', 'U') IS NULL
 CREATE TABLE Equipos
 (
     EquipoID    INT IDENTITY(1,1) PRIMARY KEY,
@@ -22,6 +32,7 @@ CREATE TABLE Equipos
     UsuarioID   INT NOT NULL FOREIGN KEY REFERENCES Usuarios(UsuarioID)
 );
 
+IF OBJECT_ID('Tecnicos', 'U') IS NULL
 CREATE TABLE Tecnicos
 (
     TecnicoID     INT IDENTITY(1,1) PRIMARY KEY,
@@ -29,6 +40,7 @@ CREATE TABLE Tecnicos
     Especialidad  VARCHAR(100)
 );
 
+IF OBJECT_ID('Reparaciones', 'U') IS NULL
 CREATE TABLE Reparaciones
 (
     ReparacionID    INT IDENTITY(1,1) PRIMARY KEY,
@@ -37,6 +49,7 @@ CREATE TABLE Reparaciones
     Estado          VARCHAR(50) NOT NULL
 );
 
+IF OBJECT_ID('Asignaciones', 'U') IS NULL
 CREATE TABLE Asignaciones
 (
     AsignacionID     INT IDENTITY(1,1) PRIMARY KEY,
@@ -45,6 +58,7 @@ CREATE TABLE Asignaciones
     FechaAsignacion  DATE NOT NULL
 );
 
+IF OBJECT_ID('DetallesReparacion', 'U') IS NULL
 CREATE TABLE DetallesReparacion
 (
     DetalleID     INT IDENTITY(1,1) PRIMARY KEY,
@@ -57,12 +71,14 @@ CREATE TABLE DetallesReparacion
 GO
 
 
-CREATE PROCEDURE ConsultarUsuario
+CREATE OR ALTER PROCEDURE ConsultarUsuario
     as
      begin
       select * from Usuarios
       end
-    CREATE PROCEDURE IngresarUsuario
+GO
+
+    CREATE OR ALTER PROCEDURE IngresarUsuario
       @Nombre varchar (100),
       @CorreoElectronico varchar(100),
       @Telefono varchar(20)
@@ -72,14 +88,18 @@ CREATE PROCEDURE ConsultarUsuario
             end
     
 
-    CREATE PROCEDURE BorrarUsuario
+GO
+
+    CREATE OR ALTER PROCEDURE BorrarUsuario
     @UsuarioID INT
     as
      begin
       delete from Usuarios where UsuarioID = @UsuarioID;
       end
 
-      CREATE PROCEDURE ModificarUsuario
+GO
+
+      CREATE OR ALTER PROCEDURE ModificarUsuario
       @UsuarioID INT,
       @Nombre varchar (100),
       @CorreoElectronico varchar(100),
@@ -89,22 +109,23 @@ CREATE PROCEDURE ConsultarUsuario
         UPDATE Usuarios set Nombre = @Nombre, CorreoElectronico = @CorreoElectronico, Telefono = @Telefono where UsuarioID = @UsuarioID
         end
 
+GO
 
-  exec IngresarUsuario 'Carlos', 'carlos@uh.com', '22222222'
-    exec IngresarUsuario 'Juan', 'juan@uh.com', '44444444'
+-- exec IngresarUsuario 'Carlos', 'carlos@uh.com', '22222222'
+-- exec IngresarUsuario 'Juan', 'juan@uh.com', '44444444'
 
 
     
 
-    exec BorrarUsuario 1
+-- exec BorrarUsuario 1
 
-    exec ModificarUsuario
-    @UsuarioID = 2,
-    @Nombre = 'Pedro',
-    @CorreoElectronico = 'pedro@gmail.com',
-    @Telefono = '88888888';
+-- exec ModificarUsuario
+--     @UsuarioID = 2,
+--     @Nombre = 'Pedro',
+--     @CorreoElectronico = 'pedro@gmail.com',
+--     @Telefono = '88888888';
 
-    exec ConsultarUsuario
+-- exec ConsultarUsuario
 
 
 
@@ -154,13 +175,13 @@ BEGIN
 END;
 GO
 
-EXEC IngresarEquipo
-    @TipoEquipo = 'Laptop',
-    @Modelo = 'HP',
-    @UsuarioID = 2;
-exec ConsultarEquipos
-exec BorrarEquipo @EquipoID = 4
-exec ConsultarEquipos
+-- EXEC IngresarEquipo
+--     @TipoEquipo = 'Laptop',
+--     @Modelo = 'HP',
+--     @UsuarioID = 2;
+-- exec ConsultarEquipos
+-- exec BorrarEquipo @EquipoID = 4
+-- exec ConsultarEquipos
 
 
 
@@ -210,24 +231,24 @@ BEGIN
 END;
 GO
 -- INGRESAR TECNICO
-EXEC IngresarTecnico
-    @Nombre = 'Pedro',
-    @Especialidad = 'Hardware';
+-- EXEC IngresarTecnico
+--     @Nombre = 'Pedro',
+--     @Especialidad = 'Hardware';
 GO
 
 -- CONSULTAR TECNICOS
-EXEC ConsultarTecnicos;
+-- EXEC ConsultarTecnicos;
 GO
 
 -- MODIFICAR TECNICO
-EXEC ModificarTecnico
-    @TecnicoID = 1,
-    @Nombre = 'Pedro Actualizado',
-    @Especialidad = 'Software';
+-- EXEC ModificarTecnico
+--     @TecnicoID = 1,
+--     @Nombre = 'Pedro Actualizado',
+--     @Especialidad = 'Software';
 GO
 
-EXEC BorrarTecnico
-    @TecnicoID = 1;
+-- EXEC BorrarTecnico
+--     @TecnicoID = 1;
 GO
 
 
@@ -279,25 +300,25 @@ BEGIN
 END;
 GO
 -- INGRESAR REPARACION
-EXEC IngresarReparacion
-    @EquipoID = 5,
-    @FechaSolicitud = '2026-11-21',
-    @Estado = 'Pendiente';
+-- EXEC IngresarReparacion
+--     @EquipoID = 5,
+--     @FechaSolicitud = '2026-11-21',
+--     @Estado = 'Pendiente';
 GO
 
 -- CONSULTAR REPARACIONES
-EXEC ConsultarReparaciones;
+-- EXEC ConsultarReparaciones;
 GO
 
 -- MODIFICAR REPARACION
-EXEC ModificarReparacion
-    @ReparacionID = 1,
-    @EquipoID = 5,
-    @FechaSolicitud = '2026-11-21',
-    @Estado = 'En proceso';
+-- EXEC ModificarReparacion
+--     @ReparacionID = 1,
+--     @EquipoID = 5,
+--     @FechaSolicitud = '2026-11-21',
+--     @Estado = 'En proceso';
 GO
-EXEC BorrarReparacion
-    @ReparacionID = 1;
+-- EXEC BorrarReparacion
+--     @ReparacionID = 1;
 GO
 
 
@@ -350,25 +371,25 @@ END;
 GO
 
 -- INGRESAR ASIGNACION
-EXEC IngresarAsignacion
-    @ReparacionID = 1,
-    @TecnicoID = 1,
-    @FechaAsignacion = '2026-11-21';
+-- EXEC IngresarAsignacion
+--     @ReparacionID = 1,
+--     @TecnicoID = 1,
+--     @FechaAsignacion = '2026-11-21';
 GO
 
 -- CONSULTAR ASIGNACIONES
-EXEC ConsultarAsignaciones;
+-- EXEC ConsultarAsignaciones;
 GO
 
 -- MODIFICAR ASIGNACION
-EXEC ModificarAsignacion
-    @AsignacionID = 1,
-    @ReparacionID = 1,
-    @TecnicoID = 1,
-    @FechaAsignacion = '2026-11-22';
+-- EXEC ModificarAsignacion
+--     @AsignacionID = 1,
+--     @ReparacionID = 1,
+--     @TecnicoID = 1,
+--     @FechaAsignacion = '2026-11-22';
 GO
-EXEC BorrarAsignacion
-    @AsignacionID = 1;
+-- EXEC BorrarAsignacion
+--     @AsignacionID = 1;
 GO
 -- CREAR DETALLE
 CREATE OR ALTER PROCEDURE IngresarDetalleReparacion
@@ -421,25 +442,25 @@ BEGIN
 END;
 GO
 -- INGRESAR DETALLE
-EXEC IngresarDetalleReparacion
-    @ReparacionID = 1,
-    @Descripcion = 'Revision del equipo',
-    @FechaInicio = '2026-11-21 08:00',
-    @FechaFin = '2026-11-21 10:00';
+-- EXEC IngresarDetalleReparacion
+--     @ReparacionID = 1,
+--     @Descripcion = 'Revision del equipo',
+--     @FechaInicio = '2026-11-21 08:00',
+--     @FechaFin = '2026-11-21 10:00';
 GO
 
 -- CONSULTAR DETALLES
-EXEC ConsultarDetallesReparaciones;
+-- EXEC ConsultarDetallesReparaciones;
 GO
 
 -- MODIFICAR DETALLE
-EXEC ModificarDetalleReparacion
-    @DetalleID = 1,
-    @ReparacionID = 1,
-    @Descripcion = 'Reparacion completada',
-    @FechaInicio = '2026-11-21 08:00:00',
-    @FechaFin = '2026-11-21 10:00:00';
+-- EXEC ModificarDetalleReparacion
+--     @DetalleID = 1,
+--     @ReparacionID = 1,
+--     @Descripcion = 'Reparacion completada',
+--     @FechaInicio = '2026-11-21 08:00:00',
+--     @FechaFin = '2026-11-21 10:00:00';
 GO
-EXEC BorrarDetalleReparacion
-    @DetalleID = 1;
+-- EXEC BorrarDetalleReparacion
+--     @DetalleID = 1;
 GO

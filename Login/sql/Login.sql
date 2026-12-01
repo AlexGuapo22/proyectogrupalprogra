@@ -34,7 +34,31 @@ BEGIN
 END;
 GO
 
--- 3) Usuario de prueba (el mismo que usa hoy Login.aspx.cs)
+-- 3) Los procedimientos originales de ProyectoFinal.sql no conocen las columnas nuevas:
+--    IngresarUsuario fallaría (INSERT sin lista de columnas) y ConsultarUsuario (SELECT *)
+--    devolvería las contraseñas. Se reemplazan por versiones compatibles.
+CREATE OR ALTER PROCEDURE IngresarUsuario
+    @Nombre            VARCHAR(100),
+    @CorreoElectronico VARCHAR(100),
+    @Telefono          VARCHAR(20),
+    @NombreUsuario     VARCHAR(50)  = NULL,
+    @Contrasena        VARCHAR(100) = NULL
+AS
+BEGIN
+    INSERT INTO Usuarios (Nombre, CorreoElectronico, Telefono, NombreUsuario, Contrasena)
+    VALUES (@Nombre, @CorreoElectronico, @Telefono, @NombreUsuario, @Contrasena);
+END;
+GO
+
+CREATE OR ALTER PROCEDURE ConsultarUsuario
+AS
+BEGIN
+    SELECT UsuarioID, Nombre, CorreoElectronico, Telefono, NombreUsuario
+    FROM Usuarios;
+END;
+GO
+
+-- 4) Usuario de prueba (el mismo que usa hoy Login.aspx.cs)
 IF NOT EXISTS (SELECT 1 FROM Usuarios WHERE NombreUsuario = 'admin')
     INSERT INTO Usuarios (Nombre, CorreoElectronico, Telefono, NombreUsuario, Contrasena)
     VALUES ('Administrador', 'admin@uh.com', '00000000', 'admin', '1234');
