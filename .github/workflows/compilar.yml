@@ -1,0 +1,59 @@
+# Compila el proyecto en Windows con MSBuild (el mismo compilador de Visual Studio)
+# y prueba la base de datos, las capas y las páginas con SQL Server LocalDB + IIS Express.
+name: Compilar y probar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Compilar la solución (MSBuild / Visual Studio)
+        run: msbuild ProyectoGrupal.sln /t:Rebuild /p:Configuration=Debug /v:minimal
+
+      - name: Compilar las páginas ASPX (aspnet_compiler)
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe" -v / -p "$pwd\Login" -errorstack "$env:RUNNER_TEMP\precompilado"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Instalar SQL Server LocalDB
+        uses: potatoqualitee/mssqlsuite@v1.8
+        with:
+          install: localdb, sqlclient
+
+      - name: Crear la base de datos y probar los procedimientos
+        run: |
+          $srv = "(localdb)\MSSQLLocalDB"
+          sqllocaldb start MSSQLLocalDB
+          sqlcmd -S $srv -b -i ProyectoFinal.sql;        if ($LASTEXITCODE) { exit 1 }
+          sqlcmd -S $srv -b -i Login\sql\Login.sql;      if ($LASTEXITCODE) { exit 1 }
+          Write-Host "--- Se vuelve a correr ProyectoFinal.sql (debe funcionar en cualquier orden) ---"
+          sqlcmd -S $srv -b -i ProyectoFinal.sql;        if ($LASTEXITCODE) { exit 1 }
+          sqlcmd -S $srv -b -i pruebas\PruebasBD.sql;    if ($LASTEXITCODE) { exit 1 }
+
+      - name: Probar la capa lógica y la capa de datos
+        run: |
+          New-Item -ItemType Directory -Force pruebas\salida | Out-Null
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:pruebas\salida\Pruebas.exe `
+            /r:Login\bin\ProyectoGrupal.dll /r:System.Configuration.dll /r:System.Data.dll /r:System.Web.dll /r:System.Core.dll `
+            pruebas\PruebasLogica.cs
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item Login\bin\ProyectoGrupal.dll pruebas\salida\
+          Copy-Item pruebas\Pruebas.exe.config pruebas\salida\
+          pruebas\salida\Pruebas.exe
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Probar las páginas en IIS Express
+        run: |
+          if (-not (Test-Path "$env:ProgramFiles\IIS Express\iisexpress.exe")) { choco install iisexpress -y --no-progress }
+          # En la nube se usa LocalDB en vez de SQLEXPRESS (solo para esta prueba, no se sube)
+          (Get-Content Login\Web.config) -replace '\.\\SQLEXPRESS', '(localdb)\MSSQLLocalDB' | Set-Content Login\Web.config
+          powershell -ExecutionPolicy Bypass -File pruebas\PruebasWeb.ps1
+          if ($LASTEXITCODE) { exit 1 }

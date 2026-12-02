@@ -35,7 +35,8 @@ Funcionamiento actual:
 
 - [x] Proyecto de Visual Studio (`ProyectoGrupal.sln` en la raíz del repo, proyecto en `Login/ProyectoGrupal.csproj`).
 - [x] Conectar el login con la base de datos `BancoUH` (ya está en `Login.aspx.cs` y `Web.config`; pasos de preparación abajo).
-- [ ] Crear la página principal (`Inicio.aspx`) y redirigir ahí después del login.
+- [x] Página principal (`Inicio.aspx`): después del login se entra ahí.
+- [x] Capa de presentación: una página por tabla (`Usuarios`, `Equipos`, `Tecnicos`, `Reparaciones`, `Asignaciones`, `DetallesReparacion`) con su `.aspx`, `.aspx.cs` y estilos en `css/sistema.css`. Todas usan la plantilla `Site.Master` (menú y cerrar sesión) y piden haber iniciado sesión.
 - [ ] Botones sin función todavía: "Ingresa aquí" (cuenta institucional), "¿Olvidó su contraseña?", Office 365, idioma y aviso de cookies.
 - [ ] Opcional: guardar la contraseña con hash (SHA-256) en vez de texto plano.
 

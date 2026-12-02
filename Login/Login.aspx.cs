@@ -27,10 +27,9 @@ namespace ProyectoGrupal
                 {
                     Session["UsuarioID"] = usuario.UsuarioID;
                     Session["Usuario"] = usuario.Nombre;
-                    MostrarMensaje("¡Bienvenido, " + Server.HtmlEncode(usuario.Nombre) + "! Inicio de sesión correcto.", true);
-
-                    // Cuando tengan la página principal, redirigir así:
-                    // Response.Redirect("Inicio.aspx");
+                    // Entra a la página principal del sistema.
+                    Response.Redirect("Inicio.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
                 }
                 else
                 {

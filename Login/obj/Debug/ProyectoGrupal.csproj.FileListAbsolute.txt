@@ -1,7 +1,0 @@
-C:\Users\santi\OneDrive\Desktop\Proyecto\proyectogrupalprogra-main (7)\proyectogrupalprogra-main\Login\bin\ProyectoGrupal.dll.config
-C:\Users\santi\OneDrive\Desktop\Proyecto\proyectogrupalprogra-main (7)\proyectogrupalprogra-main\Login\bin\ProyectoGrupal.dll
-C:\Users\santi\OneDrive\Desktop\Proyecto\proyectogrupalprogra-main (7)\proyectogrupalprogra-main\Login\bin\ProyectoGrupal.pdb
-C:\Users\santi\OneDrive\Desktop\Proyecto\proyectogrupalprogra-main (7)\proyectogrupalprogra-main\Login\obj\Debug\ProyectoGrupal.csproj.AssemblyReference.cache
-C:\Users\santi\OneDrive\Desktop\Proyecto\proyectogrupalprogra-main (7)\proyectogrupalprogra-main\Login\obj\Debug\ProyectoGrupal.csproj.CoreCompileInputs.cache
-C:\Users\santi\OneDrive\Desktop\Proyecto\proyectogrupalprogra-main (7)\proyectogrupalprogra-main\Login\obj\Debug\ProyectoGrupal.dll
-C:\Users\santi\OneDrive\Desktop\Proyecto\proyectogrupalprogra-main (7)\proyectogrupalprogra-main\Login\obj\Debug\ProyectoGrupal.pdb

@@ -71,22 +71,36 @@ CREATE TABLE DetallesReparacion
 GO
 
 
-CREATE OR ALTER PROCEDURE ConsultarUsuario
-    as
-     begin
-      select * from Usuarios
-      end
+-- Columnas para el login (las mismas que agrega Login/sql/Login.sql).
+-- Estan aqui para que el script funcione igual sin importar en que orden se ejecuten.
+IF COL_LENGTH('Usuarios', 'NombreUsuario') IS NULL
+    ALTER TABLE Usuarios ADD NombreUsuario VARCHAR(50) NULL;
 GO
 
-    CREATE OR ALTER PROCEDURE IngresarUsuario
-      @Nombre varchar (100),
-      @CorreoElectronico varchar(100),
-      @Telefono varchar(20)
-        as
-         begin
-            insert into Usuarios values(@Nombre, @CorreoElectronico, @Telefono)
-            end
-    
+IF COL_LENGTH('Usuarios', 'Contrasena') IS NULL
+    ALTER TABLE Usuarios ADD Contrasena VARCHAR(100) NULL;
+GO
+
+-- No devuelve la contrasena.
+CREATE OR ALTER PROCEDURE ConsultarUsuario
+AS
+BEGIN
+    SELECT UsuarioID, Nombre, CorreoElectronico, Telefono, NombreUsuario
+    FROM Usuarios;
+END
+GO
+
+CREATE OR ALTER PROCEDURE IngresarUsuario
+    @Nombre            VARCHAR(100),
+    @CorreoElectronico VARCHAR(100),
+    @Telefono          VARCHAR(20),
+    @NombreUsuario     VARCHAR(50)  = NULL,
+    @Contrasena        VARCHAR(100) = NULL
+AS
+BEGIN
+    INSERT INTO Usuarios (Nombre, CorreoElectronico, Telefono, NombreUsuario, Contrasena)
+    VALUES (@Nombre, @CorreoElectronico, @Telefono, @NombreUsuario, @Contrasena);
+END
 
 GO
 
@@ -463,4 +477,24 @@ GO
 GO
 -- EXEC BorrarDetalleReparacion
 --     @DetalleID = 1;
+GO
+
+
+-- LOGIN
+CREATE OR ALTER PROCEDURE ValidarLogin
+    @NombreUsuario VARCHAR(50),
+    @Contrasena    VARCHAR(100)
+AS
+BEGIN
+    SELECT UsuarioID, Nombre, CorreoElectronico
+    FROM Usuarios
+    WHERE NombreUsuario = @NombreUsuario
+      AND Contrasena    = @Contrasena;
+END;
+GO
+
+-- Usuario de prueba para entrar al sistema: admin / 1234
+IF NOT EXISTS (SELECT 1 FROM Usuarios WHERE NombreUsuario = 'admin')
+    INSERT INTO Usuarios (Nombre, CorreoElectronico, Telefono, NombreUsuario, Contrasena)
+    VALUES ('Administrador', 'admin@uh.com', '00000000', 'admin', '1234');
 GO
