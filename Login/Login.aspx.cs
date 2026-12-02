@@ -1,13 +1,13 @@
 using System;
 using System.Web.UI;
+using ProyectoGrupal.Entidades;
+using ProyectoGrupal.Logica;
 
 namespace ProyectoGrupal
 {
     public partial class Login : Page
     {
-        // Usuario de prueba. Luego se puede reemplazar por una consulta a la base de datos.
-        private const string UsuarioValido = "admin";
-        private const string ContrasenaValida = "1234";
+        private readonly UsuarioLogica _usuarios = new UsuarioLogica();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -19,26 +19,26 @@ namespace ProyectoGrupal
 
         protected void btnAcceder_Click(object sender, EventArgs e)
         {
-            string usuario = txtUsuario.Text.Trim();
-            string contrasena = txtContrasena.Text;
-
-            if (string.IsNullOrEmpty(usuario) || string.IsNullOrEmpty(contrasena))
+            try
             {
-                MostrarMensaje("Debe ingresar el nombre de usuario y la contraseña.", false);
-                return;
+                Usuario usuario = _usuarios.IniciarSesion(txtUsuario.Text, txtContrasena.Text);
+
+                if (usuario != null)
+                {
+                    Session["UsuarioID"] = usuario.UsuarioID;
+                    Session["Usuario"] = usuario.Nombre;
+                    // Entra a la página principal del sistema.
+                    Response.Redirect("Inicio.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
+                }
+                else
+                {
+                    MostrarMensaje("Usuario o contraseña incorrectos.", false);
+                }
             }
-
-            if (usuario == UsuarioValido && contrasena == ContrasenaValida)
+            catch (NegocioException ex)
             {
-                Session["Usuario"] = usuario;
-                MostrarMensaje("¡Bienvenido, " + usuario + "! Inicio de sesión correcto.", true);
-
-                // Cuando tengan la página principal, redirigir así:
-                // Response.Redirect("Inicio.aspx");
-            }
-            else
-            {
-                MostrarMensaje("Usuario o contraseña incorrectos.", false);
+                MostrarMensaje(ex.Message, false);
             }
         }
 

@@ -1,0 +1,9 @@
+# Archivos que genera Visual Studio al compilar (no se suben a GitHub)
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+packages/
+pruebas/salida/

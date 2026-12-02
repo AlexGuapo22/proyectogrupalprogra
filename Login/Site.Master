@@ -1,0 +1,50 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="ProyectoGrupal.SiteMaster" %>
+
+<!DOCTYPE html>
+<html lang="es">
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proyecto Grupal</title>
+    <link rel="icon" href="img/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/sistema.css" />
+    <asp:ContentPlaceHolder ID="head" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <header class="barra">
+            <a href="Inicio.aspx" class="barra-logo">
+                <img src="img/logo.png" alt="Logo institucional" />
+            </a>
+
+            <nav class="menu">
+                <a href="Inicio.aspx" class="<%: Activo("Inicio.aspx") %>">Inicio</a>
+                <a href="Usuarios.aspx" class="<%: Activo("Usuarios.aspx") %>">Usuarios</a>
+                <a href="Equipos.aspx" class="<%: Activo("Equipos.aspx") %>">Equipos</a>
+                <a href="Tecnicos.aspx" class="<%: Activo("Tecnicos.aspx") %>">Técnicos</a>
+                <a href="Reparaciones.aspx" class="<%: Activo("Reparaciones.aspx") %>">Reparaciones</a>
+                <a href="Asignaciones.aspx" class="<%: Activo("Asignaciones.aspx") %>">Asignaciones</a>
+                <a href="DetallesReparacion.aspx" class="<%: Activo("DetallesReparacion.aspx") %>">Detalles</a>
+            </nav>
+
+            <div class="sesion">
+                <asp:Label ID="lblUsuario" runat="server" CssClass="sesion-nombre" />
+                <asp:LinkButton ID="lnkSalir" runat="server" CssClass="btn btn-salir"
+                    CausesValidation="false" OnClick="lnkSalir_Click">Cerrar sesión</asp:LinkButton>
+            </div>
+        </header>
+
+        <main class="contenido">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </main>
+
+        <footer class="pie">
+            Proyecto grupal · Alexander, Saul y Santiago
+        </footer>
+
+    </form>
+</body>
+</html>
