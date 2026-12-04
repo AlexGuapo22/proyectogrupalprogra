@@ -64,10 +64,6 @@
                             </div>
                         </div>
 
-                        <div class="form-group olvido">
-                            <a href="Recuperar.aspx">¿Olvidó su contraseña?</a>
-                        </div>
-
                         <asp:Label ID="lblMensaje" runat="server" CssClass="mensaje" Visible="false" />
 
                         <div class="form-group">

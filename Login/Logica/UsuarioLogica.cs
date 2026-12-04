@@ -59,7 +59,7 @@ namespace ProyectoGrupal.Logica
         public Usuario Registrar(Usuario usuario, string confirmarContrasena)
         {
             ValidarDatosPersonales(usuario);
-            string clave = usuario.Contrasena;
+            string clave = usuario.Contrasena ?? "";
             PrepararCredenciales(usuario);
             if (clave != confirmarContrasena)
             {
@@ -70,39 +70,7 @@ namespace ProyectoGrupal.Logica
             {
                 ValidarQueNoExista(usuario);
                 _datos.Insertar(usuario);
-                string guardada;
-                return _datos.ObtenerParaLogin(usuario.NombreUsuario, out guardada);
-            });
-        }
-
-        /// <summary>
-        /// Cambia la contraseña olvidada si el nombre de usuario y el correo coinciden con la cuenta.
-        /// </summary>
-        public void RecuperarContrasena(string nombreUsuario, string correo, string nueva, string confirmar)
-        {
-            nombreUsuario = (nombreUsuario ?? "").Trim();
-            correo = Validador.Correo(correo);
-            if (nombreUsuario.Length == 0)
-            {
-                throw new NegocioException("Debe ingresar el nombre de usuario.");
-            }
-            Validador.ContrasenaNueva(nueva);
-            if (nueva != confirmar)
-            {
-                throw new NegocioException("Las contraseñas no coinciden.");
-            }
-
-            ManejoErrores.Ejecutar(() =>
-            {
-                string guardada;
-                Usuario usuario = _datos.ObtenerParaLogin(nombreUsuario, out guardada);
-                if (usuario == null || !string.Equals(usuario.CorreoElectronico, correo, StringComparison.OrdinalIgnoreCase))
-                {
-                    // Mismo mensaje en ambos casos: no revela si el usuario existe.
-                    throw new NegocioException("El nombre de usuario y el correo no coinciden con ninguna cuenta.");
-                }
-                _datos.CambiarContrasena(usuario.UsuarioID, Contrasenas.Hash(nueva));
-                Intentos.Limpiar(nombreUsuario);
+                return _datos.ValidarLogin(usuario.NombreUsuario, usuario.Contrasena);
             });
         }
 
@@ -150,21 +118,15 @@ namespace ProyectoGrupal.Logica
 
             return ManejoErrores.Consultar(() =>
             {
-                string guardada;
-                Usuario usuario = _datos.ObtenerParaLogin(nombreUsuario, out guardada);
-
-                if (usuario == null || !Contrasenas.Verificar(contrasena, guardada))
+                // Primero con hash (cuentas nuevas); si no, en texto plano (cuentas viejas como admin / 1234).
+                Usuario usuario = _datos.ValidarLogin(nombreUsuario, Contrasenas.Hash(nombreUsuario, contrasena))
+                               ?? (contrasena.StartsWith("PBKDF2$") ? null : _datos.ValidarLogin(nombreUsuario, contrasena));
+                if (usuario == null)
                 {
                     Intentos.Fallo(nombreUsuario);
                     return null;
                 }
-
                 Intentos.Limpiar(nombreUsuario);
-                // Si la contraseña estaba en texto plano (usuario viejo), se guarda ahora con hash.
-                if (!Contrasenas.EsHash(guardada))
-                {
-                    _datos.CambiarContrasena(usuario.UsuarioID, Contrasenas.Hash(contrasena));
-                }
                 return usuario;
             });
         }
@@ -181,7 +143,7 @@ namespace ProyectoGrupal.Logica
         {
             usuario.NombreUsuario = Validador.NombreUsuario(usuario.NombreUsuario);
             Validador.ContrasenaNueva(usuario.Contrasena);
-            usuario.Contrasena = Contrasenas.Hash(usuario.Contrasena);
+            usuario.Contrasena = Contrasenas.Hash(usuario.NombreUsuario, usuario.Contrasena);
         }
 
         private void ValidarQueNoExista(Usuario usuario)

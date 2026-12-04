@@ -22,12 +22,6 @@ namespace ProyectoGrupal
                     Context.ApplicationInstance.CompleteRequest();
                     return;
                 }
-
-                // Viene de Recuperar.aspx después de cambiar la contraseña.
-                if (Request.QueryString["clave"] == "1")
-                {
-                    MostrarMensaje("Contraseña actualizada. Ya puede iniciar sesión con la nueva.", true);
-                }
             }
         }
 

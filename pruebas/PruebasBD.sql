@@ -1,4 +1,4 @@
-﻿-- Pruebas de la base de datos BancoUH: ejecuta cada procedimiento almacenado y revisa el resultado.
+-- Pruebas de la base de datos BancoUH: ejecuta cada procedimiento almacenado y revisa el resultado.
 -- Se puede correr en SSMS despues de ProyectoFinal.sql. Al final borra lo que creo.
 -- Si algo falla, se detiene con un mensaje "FALLO: ...".
 USE BancoUH;
@@ -6,23 +6,14 @@ SET NOCOUNT ON;
 
 DECLARE @u INT, @e INT, @t INT, @r INT, @a INT, @d INT;
 
--- Login: ValidarLogin devuelve la fila del usuario (con su contrasena guardada) o ninguna fila.
-CREATE TABLE #login (UsuarioID INT, Nombre VARCHAR(100), CorreoElectronico VARCHAR(100), Telefono VARCHAR(20), NombreUsuario VARCHAR(50), Contrasena VARCHAR(255));
-INSERT INTO #login EXEC ValidarLogin @NombreUsuario = 'admin';
-IF (SELECT COUNT(*) FROM #login) <> 1 THROW 50001, 'FALLO: ValidarLogin no encuentra a admin', 1;
+-- Login
+CREATE TABLE #login (UsuarioID INT, Nombre VARCHAR(100), CorreoElectronico VARCHAR(100));
+INSERT INTO #login EXEC ValidarLogin @NombreUsuario = 'admin', @Contrasena = '1234';
+IF (SELECT COUNT(*) FROM #login) <> 1 THROW 50001, 'FALLO: ValidarLogin no acepta admin/1234', 1;
 DELETE FROM #login;
-INSERT INTO #login EXEC ValidarLogin @NombreUsuario = 'no_existe_xyz';
-IF (SELECT COUNT(*) FROM #login) <> 0 THROW 50002, 'FALLO: ValidarLogin devuelve un usuario inexistente', 1;
-IF COL_LENGTH('Usuarios', 'Contrasena') < 255 THROW 50020, 'FALLO: la columna Contrasena es muy chica para el hash', 1;
+INSERT INTO #login EXEC ValidarLogin @NombreUsuario = 'admin', @Contrasena = 'mala';
+IF (SELECT COUNT(*) FROM #login) <> 0 THROW 50002, 'FALLO: ValidarLogin acepta una contrasena incorrecta', 1;
 PRINT 'OK  ValidarLogin';
-
--- CambiarContrasena
-EXEC IngresarUsuario 'Clave SQL', 'clave.sql@uh.com', NULL, 'clave_sql_tmp', 'vieja';
-DECLARE @c INT = (SELECT UsuarioID FROM Usuarios WHERE NombreUsuario = 'clave_sql_tmp');
-EXEC CambiarContrasena @c, 'PBKDF2$1$abc$def';
-IF NOT EXISTS (SELECT 1 FROM Usuarios WHERE UsuarioID = @c AND Contrasena = 'PBKDF2$1$abc$def') THROW 50021, 'FALLO: CambiarContrasena', 1;
-DELETE FROM Usuarios WHERE UsuarioID = @c;
-PRINT 'OK  CambiarContrasena';
 
 -- Usuarios
 EXEC IngresarUsuario 'Prueba SQL', 'prueba.sql@uh.com', '88887777';

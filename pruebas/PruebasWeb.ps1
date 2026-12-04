@@ -103,7 +103,7 @@ try {
     Revisar ($html -match 'formato v') 'Formulario de Usuarios rechaza un correo invalido'
 
     # 9) Las tildes se ven bien (sin "Ã" ni "Â") y ninguna pagina usa JavaScript
-    foreach ($p in @('Login.aspx', 'Registro.aspx', 'Recuperar.aspx', 'Usuarios.aspx', 'Equipos.aspx')) {
+    foreach ($p in @('Login.aspx', 'Registro.aspx', 'Usuarios.aspx', 'Equipos.aspx')) {
         $html = Obtener $p
         Revisar (-not ($html -match '<script|javascript:|__doPostBack|onclick=')) "La pagina $p no usa JavaScript"
     }
@@ -142,16 +142,6 @@ try {
     $pag = Obtener 'Inicio.aspx'
     $html = Postback 'Inicio.aspx' $pag @{ 'ctl00$btnSalir' = 'Cerrar sesion' }
 
-    # 11) Recuperar contrasena
-    $pag = Obtener 'Recuperar.aspx'
-    $html = Postback 'Recuperar.aspx' $pag @{ txtUsuario = $usr; txtCorreo = 'otro@uh.com'; txtNueva = 'Nueva2027'; txtConfirmar = 'Nueva2027'; btnCambiar = 'Cambiar' }
-    Revisar ($html -match 'no coinciden') 'Recuperar rechaza un correo que no es de la cuenta'
-    $pag = Obtener 'Recuperar.aspx'
-    $html = Postback 'Recuperar.aspx' $pag @{ txtUsuario = $usr; txtCorreo = "$usr@uh.com"; txtNueva = 'Nueva2027'; txtConfirmar = 'Nueva2027'; btnCambiar = 'Cambiar' }
-    Revisar (($html -match 'mensaje-exito') -and ($html -match 'id="btnAcceder"')) 'Recuperar cambia la contrasena y vuelve al login'
-    $login = Obtener 'Login.aspx'
-    $html = Postback 'Login.aspx' $login @{ txtUsuario = $usr; txtContrasena = 'Nueva2027'; btnAcceder = 'Acceder' }
-    Revisar ($html -match 'Bienvenido, Ana Web') 'Entra con la contrasena nueva'
 }
 finally {
     Stop-Process -Id $proceso.Id -Force -ErrorAction SilentlyContinue

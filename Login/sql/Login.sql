@@ -1,4 +1,4 @@
-﻿-- =============================================================
+-- =============================================================
 --  Script para el LOGIN (ejecutar DESPUÉS de ProyectoFinal.sql)
 --  Base de datos: BancoUH
 --
@@ -16,35 +16,21 @@ IF COL_LENGTH('Usuarios', 'NombreUsuario') IS NULL
 GO
 
 IF COL_LENGTH('Usuarios', 'Contrasena') IS NULL
-    ALTER TABLE Usuarios ADD Contrasena VARCHAR(255) NULL;
+    ALTER TABLE Usuarios ADD Contrasena VARCHAR(100) NULL;
 GO
 
--- La contrasena se guarda con hash (PBKDF2), que ocupa ~85 caracteres: se agranda la columna si era mas chica.
-IF COL_LENGTH('Usuarios', 'Contrasena') < 255
-    ALTER TABLE Usuarios ALTER COLUMN Contrasena VARCHAR(255) NULL;
-GO
-
-
--- 2) Procedimientos del login.
--- Devuelve el usuario y su contrasena guardada (hash). La comparacion la hace la capa logica en C#,
--- porque el hash lleva una sal aleatoria y no se puede comparar con un simple "=" en SQL.
+-- 2) Procedimiento que valida el login.
+--    Devuelve la fila del usuario si los datos son correctos,
+--    o ninguna fila si son incorrectos.
 CREATE OR ALTER PROCEDURE ValidarLogin
-    @NombreUsuario VARCHAR(50)
+    @NombreUsuario VARCHAR(50),
+    @Contrasena    VARCHAR(100)
 AS
 BEGIN
-    SELECT UsuarioID, Nombre, CorreoElectronico, Telefono, NombreUsuario, Contrasena
+    SELECT UsuarioID, Nombre, CorreoElectronico
     FROM Usuarios
-    WHERE NombreUsuario = @NombreUsuario;
-END;
-GO
-
--- Cambia la contrasena (recibe el hash ya calculado por la capa logica).
-CREATE OR ALTER PROCEDURE CambiarContrasena
-    @UsuarioID  INT,
-    @Contrasena VARCHAR(255)
-AS
-BEGIN
-    UPDATE Usuarios SET Contrasena = @Contrasena WHERE UsuarioID = @UsuarioID;
+    WHERE NombreUsuario = @NombreUsuario
+      AND Contrasena    = @Contrasena;
 END;
 GO
 
@@ -56,7 +42,7 @@ CREATE OR ALTER PROCEDURE IngresarUsuario
     @CorreoElectronico VARCHAR(100),
     @Telefono          VARCHAR(20),
     @NombreUsuario     VARCHAR(50)  = NULL,
-    @Contrasena        VARCHAR(255) = NULL
+    @Contrasena        VARCHAR(100) = NULL
 AS
 BEGIN
     INSERT INTO Usuarios (Nombre, CorreoElectronico, Telefono, NombreUsuario, Contrasena)
@@ -79,4 +65,4 @@ IF NOT EXISTS (SELECT 1 FROM Usuarios WHERE NombreUsuario = 'admin')
 GO
 
 -- Prueba rápida:
--- EXEC ValidarLogin @NombreUsuario = 'admin';
+-- EXEC ValidarLogin @NombreUsuario = 'admin', @Contrasena = '1234';

@@ -55,7 +55,6 @@
   <ItemGroup>
     <Content Include="Login.aspx" />
     <Content Include="Registro.aspx" />
-    <Content Include="Recuperar.aspx" />
     <Content Include="Site.Master" />
     <Content Include="Inicio.aspx" />
     <Content Include="Usuarios.aspx" />
@@ -88,13 +87,6 @@
     </Compile>
     <Compile Include="Registro.aspx.designer.cs">
       <DependentUpon>Registro.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Recuperar.aspx.cs">
-      <DependentUpon>Recuperar.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Recuperar.aspx.designer.cs">
-      <DependentUpon>Recuperar.aspx</DependentUpon>
     </Compile>
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
