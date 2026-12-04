@@ -1,4 +1,4 @@
-# Prueba de punta a punta: levanta el sitio en IIS Express y lo usa como un navegador.
+﻿# Prueba de punta a punta: levanta el sitio en IIS Express y lo usa como un navegador.
 # Uso (desde la raiz del repo):  powershell -ExecutionPolicy Bypass -File pruebas\PruebasWeb.ps1 [-Puerto 8085]
 param([int]$Puerto = 8085)
 
@@ -52,7 +52,7 @@ try {
 
     # 1) Sin sesion, las paginas mandan al login
     $html = Obtener 'Usuarios.aspx'
-    Revisar ($html -match 'Ingreso alterno') 'Sin iniciar sesion, Usuarios.aspx redirige al login'
+    Revisar ($html -match 'id="btnAcceder"') 'Sin iniciar sesion, Usuarios.aspx redirige al login'
 
     # 2) Login incorrecto
     $login = Obtener 'Login.aspx'
@@ -102,12 +102,52 @@ try {
     }
     Revisar ($html -match 'formato v') 'Formulario de Usuarios rechaza un correo invalido'
 
+    # 9) Las tildes se ven bien (sin "Ã" ni "Â") y ninguna pagina usa JavaScript
+    $login = Obtener 'Login.aspx'
+    Revisar (($login -match '¿Tienes cuenta institucional\?') -and ($login -match 'Ingresa aquí') -and -not ($login -match 'Ã|Â')) 'Login.aspx muestra bien las tildes'
+    Revisar ($login -match 'href="#ingreso" class="btn-institucional"') 'El boton "Ingresa aqui" abre el formulario de login'
+    foreach ($p in @('Login.aspx', 'Registro.aspx', 'Recuperar.aspx', 'Usuarios.aspx', 'Equipos.aspx')) {
+        $html = Obtener $p
+        Revisar (-not ($html -match '<script|javascript:|__doPostBack|onclick=')) "La pagina $p no usa JavaScript"
+    }
+
     # 8) Cerrar sesion
     $pag = Obtener 'Inicio.aspx'
-    $html = Postback 'Inicio.aspx' $pag @{ '__EVENTTARGET' = 'ctl00$lnkSalir' }
-    Revisar ($html -match 'Ingreso alterno') 'Cerrar sesion vuelve al login'
+    $html = Postback 'Inicio.aspx' $pag @{ 'ctl00$btnSalir' = 'Cerrar sesion' }
+    Revisar ($html -match 'id="btnAcceder"') 'Cerrar sesion vuelve al login'
     $html = Obtener 'Inicio.aspx'
-    Revisar ($html -match 'Ingreso alterno') 'Despues de cerrar sesion ya no se puede entrar a Inicio.aspx'
+    Revisar ($html -match 'id="btnAcceder"') 'Despues de cerrar sesion ya no se puede entrar a Inicio.aspx'
+
+    # 10) Registro de una cuenta nueva desde el login
+    $usr = 'web' + (Get-Random -Minimum 10000 -Maximum 99999)
+    $pag = Obtener 'Registro.aspx'
+    $html = Postback 'Registro.aspx' $pag @{ txtNombre = 'Ana Web'; txtCorreo = "$usr@uh.com"; txtTelefono = '8888-0000'; txtUsuario = $usr; txtContrasena = 'corta'; txtConfirmar = 'corta'; btnRegistrar = 'Crear cuenta' }
+    Revisar ($html -match 'mensaje-error') 'Registro rechaza una contrasena debil'
+    $pag = Obtener 'Registro.aspx'
+    $html = Postback 'Registro.aspx' $pag @{ txtNombre = 'Ana Web'; txtCorreo = "$usr@uh.com"; txtTelefono = '8888-0000'; txtUsuario = 'con espacio'; txtContrasena = 'Clave2026'; txtConfirmar = 'Clave2026'; btnRegistrar = 'Crear cuenta' }
+    Revisar ($html -match 'mensaje-error') 'Registro rechaza un usuario con espacios'
+    $pag = Obtener 'Registro.aspx'
+    $html = Postback 'Registro.aspx' $pag @{ txtNombre = 'Ana Web'; txtCorreo = "$usr@uh.com"; txtTelefono = '8888-0000'; txtUsuario = $usr; txtContrasena = 'Clave2026'; txtConfirmar = 'Clave2026'; btnRegistrar = 'Crear cuenta' }
+    Revisar ($html -match 'Bienvenido, Ana Web') 'Registro crea la cuenta y entra al sistema'
+    $pag = Obtener 'Inicio.aspx'
+    $html = Postback 'Inicio.aspx' $pag @{ 'ctl00$btnSalir' = 'Cerrar sesion' }
+
+    $login = Obtener 'Login.aspx'
+    $html = Postback 'Login.aspx' $login @{ txtUsuario = $usr; txtContrasena = 'Clave2026'; btnAcceder = 'Acceder' }
+    Revisar ($html -match 'Bienvenido, Ana Web') 'La cuenta registrada inicia sesion'
+    $pag = Obtener 'Inicio.aspx'
+    $html = Postback 'Inicio.aspx' $pag @{ 'ctl00$btnSalir' = 'Cerrar sesion' }
+
+    # 11) Recuperar contrasena
+    $pag = Obtener 'Recuperar.aspx'
+    $html = Postback 'Recuperar.aspx' $pag @{ txtUsuario = $usr; txtCorreo = 'otro@uh.com'; txtNueva = 'Nueva2027'; txtConfirmar = 'Nueva2027'; btnCambiar = 'Cambiar' }
+    Revisar ($html -match 'no coinciden') 'Recuperar rechaza un correo que no es de la cuenta'
+    $pag = Obtener 'Recuperar.aspx'
+    $html = Postback 'Recuperar.aspx' $pag @{ txtUsuario = $usr; txtCorreo = "$usr@uh.com"; txtNueva = 'Nueva2027'; txtConfirmar = 'Nueva2027'; btnCambiar = 'Cambiar' }
+    Revisar ($html -match 'Contraseña actualizada') 'Recuperar cambia la contrasena y vuelve al login'
+    $login = Obtener 'Login.aspx'
+    $html = Postback 'Login.aspx' $login @{ txtUsuario = $usr; txtContrasena = 'Nueva2027'; btnAcceder = 'Acceder' }
+    Revisar ($html -match 'Bienvenido, Ana Web') 'Entra con la contrasena nueva'
 }
 finally {
     Stop-Process -Id $proceso.Id -Force -ErrorAction SilentlyContinue

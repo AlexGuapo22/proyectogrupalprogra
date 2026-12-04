@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Web.UI;
 using ProyectoGrupal.Entidades;
 using ProyectoGrupal.Logica;
@@ -14,6 +14,20 @@ namespace ProyectoGrupal
             if (!IsPostBack)
             {
                 lblMensaje.Visible = false;
+
+                // Si ya inició sesión, no tiene sentido mostrar el login.
+                if (Session["UsuarioID"] != null)
+                {
+                    Response.Redirect("Inicio.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
+                    return;
+                }
+
+                // Viene de Recuperar.aspx después de cambiar la contraseña.
+                if (Request.QueryString["clave"] == "1")
+                {
+                    MostrarMensaje("Contraseña actualizada. Ya puede iniciar sesión con la nueva.", true);
+                }
             }
         }
 
@@ -34,6 +48,7 @@ namespace ProyectoGrupal
                 else
                 {
                     MostrarMensaje("Usuario o contraseña incorrectos.", false);
+                    txtContrasena.Text = "";
                 }
             }
             catch (NegocioException ex)
@@ -44,7 +59,7 @@ namespace ProyectoGrupal
 
         private void MostrarMensaje(string texto, bool exito)
         {
-            lblMensaje.Text = texto;
+            lblMensaje.Text = Server.HtmlEncode(texto);
             lblMensaje.CssClass = exito ? "mensaje mensaje-exito" : "mensaje mensaje-error";
             lblMensaje.Visible = true;
         }

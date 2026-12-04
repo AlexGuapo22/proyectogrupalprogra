@@ -54,6 +54,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Login.aspx" />
+    <Content Include="Registro.aspx" />
+    <Content Include="Recuperar.aspx" />
     <Content Include="Site.Master" />
     <Content Include="Inicio.aspx" />
     <Content Include="Usuarios.aspx" />
@@ -79,6 +81,20 @@
     </Compile>
     <Compile Include="Login.aspx.designer.cs">
       <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Registro.aspx.cs">
+      <DependentUpon>Registro.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Registro.aspx.designer.cs">
+      <DependentUpon>Registro.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Recuperar.aspx.cs">
+      <DependentUpon>Recuperar.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Recuperar.aspx.designer.cs">
+      <DependentUpon>Recuperar.aspx</DependentUpon>
     </Compile>
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -153,6 +169,8 @@
     <Compile Include="Logica\AsignacionLogica.cs" />
     <Compile Include="Logica\DetalleReparacionLogica.cs" />
     <Compile Include="Logica\EquipoLogica.cs" />
+    <Compile Include="Logica\Contrasenas.cs" />
+    <Compile Include="Logica\Intentos.cs" />
     <Compile Include="Logica\ManejoErrores.cs" />
     <Compile Include="Logica\NegocioException.cs" />
     <Compile Include="Logica\ReparacionLogica.cs" />

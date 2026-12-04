@@ -1,4 +1,4 @@
-<%@ Page Title="Técnicos | Proyecto Grupal" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Tecnicos.aspx.cs" Inherits="ProyectoGrupal.Tecnicos" %>
+﻿<%@ Page Title="Técnicos | Proyecto Grupal" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Tecnicos.aspx.cs" Inherits="ProyectoGrupal.Tecnicos" %>
 
 <asp:Content ID="Contenido" ContentPlaceHolderID="MainContent" runat="server">
 
@@ -41,11 +41,10 @@
                     <asp:BoundField DataField="Especialidad" HeaderText="Especialidad" />
                     <asp:TemplateField HeaderText="Acciones">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="Editar" CommandArgument='<%# Eval("TecnicoID") %>'
-                                CssClass="enlace" CausesValidation="false">Editar</asp:LinkButton>
-                            <asp:LinkButton runat="server" CommandName="Eliminar" CommandArgument='<%# Eval("TecnicoID") %>'
-                                CssClass="enlace enlace-peligro" CausesValidation="false"
-                                OnClientClick="return confirm('¿Eliminar este técnico?');">Eliminar</asp:LinkButton>
+                            <asp:Button runat="server" CommandName="Editar" CommandArgument='<%# Eval("TecnicoID") %>'
+                                CssClass="enlace" CausesValidation="false" Text="Editar" UseSubmitBehavior="true" />
+                            <asp:Button runat="server" CommandName="Eliminar" CommandArgument='<%# Eval("TecnicoID") %>'
+                                CssClass="enlace enlace-peligro" CausesValidation="false" Text="Eliminar" UseSubmitBehavior="true" />
                         </ItemTemplate>
                     </asp:TemplateField>
                 </Columns>

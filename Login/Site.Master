@@ -1,4 +1,4 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="ProyectoGrupal.SiteMaster" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="ProyectoGrupal.SiteMaster" %>
 
 <!DOCTYPE html>
 <html lang="es">
@@ -32,8 +32,8 @@
 
             <div class="sesion">
                 <asp:Label ID="lblUsuario" runat="server" CssClass="sesion-nombre" />
-                <asp:LinkButton ID="lnkSalir" runat="server" CssClass="btn btn-salir"
-                    CausesValidation="false" OnClick="lnkSalir_Click">Cerrar sesión</asp:LinkButton>
+                <asp:Button ID="btnSalir" runat="server" CssClass="btn btn-salir" Text="Cerrar sesión"
+                    CausesValidation="false" UseSubmitBehavior="true" OnClick="btnSalir_Click" />
             </div>
         </header>
 

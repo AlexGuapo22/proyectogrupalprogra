@@ -1,4 +1,4 @@
-// Pruebas de la capa lógica + capa de datos contra una base BancoUH real.
+﻿// Pruebas de la capa lógica + capa de datos contra una base BancoUH real.
 // Escrito en C# 5 para poder compilarlo con el csc.exe que trae .NET Framework.
 using System;
 using System.Linq;
@@ -87,6 +87,70 @@ public static class PruebasLogica
         DebeRechazar("Usuario sin nombre", () => usuarios.Agregar(new Usuario { Nombre = " ", CorreoElectronico = "a@b.com" }));
         DebeRechazar("Nombre de usuario repetido", () => usuarios.Agregar(new Usuario { Nombre = "Otro", CorreoElectronico = "otro@uh.com", NombreUsuario = "admin", Contrasena = "1234" }));
         DebeRechazar("Usuario sin contraseña", () => usuarios.Agregar(new Usuario { Nombre = "Otro", CorreoElectronico = "otro@uh.com", NombreUsuario = "otro" + sufijo }));
+        Prueba("La contraseña se guarda con hash, no en texto plano", () =>
+        {
+            string guardada;
+            new ProyectoGrupal.Datos.UsuarioDatos().ObtenerParaLogin("prueba" + sufijo, out guardada);
+            Verificar(guardada != null && guardada.StartsWith("PBKDF2$") && !guardada.Contains("clave123"), "se guardó en texto plano: " + guardada);
+        });
+        Prueba("admin / 1234 (texto plano viejo) quedó convertido a hash al iniciar sesión", () =>
+        {
+            string guardada;
+            new ProyectoGrupal.Datos.UsuarioDatos().ObtenerParaLogin("admin", out guardada);
+            Verificar(guardada.StartsWith("PBKDF2$"), "sigue en texto plano");
+            Verificar(usuarios.IniciarSesion("admin", "1234") != null, "admin ya no entra después de convertir");
+        });
+        Prueba("El usuario no distingue mayúsculas al iniciar sesión", () =>
+            Verificar(usuarios.IniciarSesion("PRUEBA" + sufijo, "clave123") != null, "no inició sesión"));
+        Prueba("La contraseña sí distingue mayúsculas", () =>
+            Verificar(usuarios.IniciarSesion("prueba" + sufijo, "CLAVE123") == null, "aceptó CLAVE123"));
+        Prueba("Login de usuario inexistente devuelve null", () =>
+            Verificar(usuarios.IniciarSesion("no_existe_" + sufijo, "clave123") == null, "entró"));
+        DebeRechazar("Contraseña corta (menos de 8)", () => usuarios.Agregar(new Usuario { Nombre = "Corta", CorreoElectronico = "c" + sufijo + "@uh.com", NombreUsuario = "corta" + sufijo, Contrasena = "abc12" }));
+        DebeRechazar("Contraseña sin números", () => usuarios.Agregar(new Usuario { Nombre = "Letras", CorreoElectronico = "l" + sufijo + "@uh.com", NombreUsuario = "letras" + sufijo, Contrasena = "solamente" }));
+        DebeRechazar("Contraseña con espacios", () => usuarios.Agregar(new Usuario { Nombre = "Espacio", CorreoElectronico = "e" + sufijo + "@uh.com", NombreUsuario = "espacio" + sufijo, Contrasena = "clave 1234" }));
+        DebeRechazar("Usuario con caracteres no permitidos", () => usuarios.Agregar(new Usuario { Nombre = "Raro", CorreoElectronico = "r" + sufijo + "@uh.com", NombreUsuario = "<script>", Contrasena = "clave1234" }));
+        DebeRechazar("Usuario con espacios", () => usuarios.Agregar(new Usuario { Nombre = "Raro", CorreoElectronico = "r" + sufijo + "@uh.com", NombreUsuario = "juan perez", Contrasena = "clave1234" }));
+        DebeRechazar("Usuario muy corto", () => usuarios.Agregar(new Usuario { Nombre = "Raro", CorreoElectronico = "r" + sufijo + "@uh.com", NombreUsuario = "ab", Contrasena = "clave1234" }));
+        DebeRechazar("Nombre con números", () => usuarios.Agregar(new Usuario { Nombre = "Juan 123", CorreoElectronico = "n" + sufijo + "@uh.com" }));
+        DebeRechazar("Teléfono con letras", () => usuarios.Agregar(new Usuario { Nombre = "Tel", CorreoElectronico = "t" + sufijo + "@uh.com", Telefono = "8888-abcd" }));
+
+        // ---------- Registro ----------
+        int reg = 0;
+        Prueba("Registro público crea la cuenta y devuelve el usuario", () =>
+        {
+            Usuario nuevo = usuarios.Registrar(new Usuario { Nombre = "María Pérez", CorreoElectronico = "maria" + sufijo + "@uh.com", Telefono = "8888-1234", NombreUsuario = "maria." + sufijo, Contrasena = "Segura2026" }, "Segura2026");
+            Verificar(nuevo != null && nuevo.UsuarioID > 0 && nuevo.Nombre == "María Pérez", "no devolvió el usuario");
+            reg = nuevo.UsuarioID;
+        });
+        Prueba("El usuario registrado puede iniciar sesión", () =>
+            Verificar(usuarios.IniciarSesion("maria." + sufijo, "Segura2026") != null, "no inició sesión"));
+        DebeRechazar("Registro con contraseñas distintas", () => usuarios.Registrar(new Usuario { Nombre = "Ana", CorreoElectronico = "ana" + sufijo + "@uh.com", NombreUsuario = "ana" + sufijo, Contrasena = "Segura2026" }, "Otra2026"));
+        DebeRechazar("Registro con usuario repetido", () => usuarios.Registrar(new Usuario { Nombre = "Ana", CorreoElectronico = "ana" + sufijo + "@uh.com", NombreUsuario = "MARIA." + sufijo, Contrasena = "Segura2026" }, "Segura2026"));
+        DebeRechazar("Registro con correo repetido", () => usuarios.Registrar(new Usuario { Nombre = "Ana", CorreoElectronico = "MARIA" + sufijo + "@uh.com", NombreUsuario = "ana" + sufijo, Contrasena = "Segura2026" }, "Segura2026"));
+        DebeRechazar("Registro sin usuario ni contraseña", () => usuarios.Registrar(new Usuario { Nombre = "Ana", CorreoElectronico = "ana" + sufijo + "@uh.com" }, ""));
+
+        // ---------- Recuperar contraseña ----------
+        DebeRechazar("Recuperar con correo que no coincide", () => usuarios.RecuperarContrasena("maria." + sufijo, "otro@uh.com", "Nueva2027", "Nueva2027"));
+        DebeRechazar("Recuperar con contraseña débil", () => usuarios.RecuperarContrasena("maria." + sufijo, "maria" + sufijo + "@uh.com", "123", "123"));
+        Prueba("Recuperar contraseña con usuario y correo correctos", () =>
+        {
+            usuarios.RecuperarContrasena("maria." + sufijo, "maria" + sufijo + "@uh.com", "Nueva2027", "Nueva2027");
+            Verificar(usuarios.IniciarSesion("maria." + sufijo, "Nueva2027") != null, "no entra con la nueva");
+            Verificar(usuarios.IniciarSesion("maria." + sufijo, "Segura2026") == null, "todavía entra con la vieja");
+        });
+
+        // ---------- Bloqueo por intentos ----------
+        Prueba("Después de 5 intentos fallidos el usuario queda bloqueado", () =>
+        {
+            for (int i = 0; i < 5; i++) usuarios.IniciarSesion("maria." + sufijo, "Mala" + i + "xx");
+            bool bloqueado = false;
+            try { usuarios.IniciarSesion("maria." + sufijo, "Nueva2027"); }
+            catch (NegocioException) { bloqueado = true; }
+            Verificar(bloqueado, "no se bloqueó");
+        });
+        Prueba("Borrar el usuario registrado", () => usuarios.Eliminar(reg));
+
         Prueba("Modificar usuario", () =>
         {
             usuarios.Modificar(new Usuario { UsuarioID = u, Nombre = "Usuario Modificado", CorreoElectronico = "prueba" + sufijo + "@uh.com", Telefono = "22223333" });
