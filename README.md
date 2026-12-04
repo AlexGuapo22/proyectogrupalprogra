@@ -1,4 +1,4 @@
-# proyectogrupalprogra
+﻿# proyectogrupalprogra
 Proyecto grupal de programación (Alexander, Saul y Santiago): sistema de control de reparaciones de equipos en ASP.NET Web Forms + SQL Server.
 
 ## Cómo ejecutarlo en Windows (Visual Studio)
@@ -23,7 +23,7 @@ Si Visual Studio pide el *.NET Framework 4.7.2 targeting pack*, aceptar la insta
 | Capa lógica | `Login/Logica/` (validaciones y reglas de negocio) |
 | Entidades | `Login/Entidades/` |
 | Capa de presentación | `Login/*.aspx` + `.aspx.cs`, `Login/Site.Master`, `Login/css/sistema.css` |
-| Login | `Login/Login.aspx`, `Login/Registro.aspx`, `Login/Recuperar.aspx` (+ sus `.cs`) y `Login/css/styles.css`. Solo HTML, CSS y C#: sin JavaScript |
+| Login | `Login/Login.aspx`, `Login/Registro.aspx` (+ sus `.cs`) y `Login/css/styles.css`. Solo HTML, CSS y C#: sin JavaScript |
 
 Páginas: `Login.aspx` → `Inicio.aspx` → `Usuarios.aspx`, `Equipos.aspx`, `Tecnicos.aspx`, `Reparaciones.aspx`, `Asignaciones.aspx`, `DetallesReparacion.aspx`.
 Cada página de tabla permite agregar, ver la lista, editar y eliminar. Explicación de las capas en [`Login/README.md`](Login/README.md).
@@ -32,8 +32,7 @@ Cada página de tabla permite agregar, ver la lista, editar y eliminar. Explicac
 
 - **Iniciar sesión:** usuario y contraseña. Después de 5 intentos fallidos, ese usuario queda bloqueado 5 minutos.
 - **Registrarse:** nombre (solo letras), correo, teléfono opcional, usuario (3 a 30 caracteres: letras sin tilde, números, `.`, `-`, `_`) y contraseña (mínimo 8 caracteres, con letra y número, sin espacios) escrita dos veces.
-- **¿Olvidó su contraseña?:** con el usuario y el correo de la cuenta se elige una contraseña nueva.
-- Las contraseñas se guardan con hash (PBKDF2-SHA256 con sal), nunca en texto plano. `admin` / `1234` viene en texto plano desde el script SQL y se convierte a hash la primera vez que entra.
+- Las contraseñas nuevas se guardan con hash (PBKDF2-SHA256), nunca en texto plano. Funciona con la base de datos de Saul tal como está (los mismos procedimientos `ValidarLogin` e `IngresarUsuario`, sin cambiar nada de SQL). Las cuentas viejas en texto plano, como `admin` / `1234`, siguen entrando.
 
 ## Tildes en Windows
 

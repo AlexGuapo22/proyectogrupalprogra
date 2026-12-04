@@ -46,6 +46,19 @@ public static class PruebasLogica
         }
     }
 
+    /// <summary>Lee directo de la tabla lo que quedó guardado en Contrasena (solo para revisar el hash).</summary>
+    private static string ContrasenaGuardada(string nombreUsuario)
+    {
+        string cadena = System.Configuration.ConfigurationManager.ConnectionStrings["BancoUH"].ConnectionString;
+        using (System.Data.SqlClient.SqlConnection cn = new System.Data.SqlClient.SqlConnection(cadena))
+        using (System.Data.SqlClient.SqlCommand cmd = new System.Data.SqlClient.SqlCommand("SELECT Contrasena FROM Usuarios WHERE NombreUsuario = @u", cn))
+        {
+            cmd.Parameters.AddWithValue("@u", nombreUsuario);
+            cn.Open();
+            return cmd.ExecuteScalar() as string;
+        }
+    }
+
     private static void Verificar(bool condicion, string mensaje)
     {
         if (!condicion)
@@ -89,17 +102,11 @@ public static class PruebasLogica
         DebeRechazar("Usuario sin contraseña", () => usuarios.Agregar(new Usuario { Nombre = "Otro", CorreoElectronico = "otro@uh.com", NombreUsuario = "otro" + sufijo }));
         Prueba("La contraseña se guarda con hash, no en texto plano", () =>
         {
-            string guardada;
-            new ProyectoGrupal.Datos.UsuarioDatos().ObtenerParaLogin("prueba" + sufijo, out guardada);
+            string guardada = ContrasenaGuardada("prueba" + sufijo);
             Verificar(guardada != null && guardada.StartsWith("PBKDF2$") && !guardada.Contains("clave123"), "se guardó en texto plano: " + guardada);
         });
-        Prueba("admin / 1234 (texto plano viejo) quedó convertido a hash al iniciar sesión", () =>
-        {
-            string guardada;
-            new ProyectoGrupal.Datos.UsuarioDatos().ObtenerParaLogin("admin", out guardada);
-            Verificar(guardada.StartsWith("PBKDF2$"), "sigue en texto plano");
-            Verificar(usuarios.IniciarSesion("admin", "1234") != null, "admin ya no entra después de convertir");
-        });
+        Prueba("Escribir el hash como contraseña no deja entrar", () =>
+            Verificar(usuarios.IniciarSesion("prueba" + sufijo, ContrasenaGuardada("prueba" + sufijo)) == null, "entró usando el hash"));
         Prueba("El usuario no distingue mayúsculas al iniciar sesión", () =>
             Verificar(usuarios.IniciarSesion("PRUEBA" + sufijo, "clave123") != null, "no inició sesión"));
         Prueba("La contraseña sí distingue mayúsculas", () =>
@@ -129,16 +136,6 @@ public static class PruebasLogica
         DebeRechazar("Registro con usuario repetido", () => usuarios.Registrar(new Usuario { Nombre = "Ana", CorreoElectronico = "ana" + sufijo + "@uh.com", NombreUsuario = "MARIA." + sufijo, Contrasena = "Segura2026" }, "Segura2026"));
         DebeRechazar("Registro con correo repetido", () => usuarios.Registrar(new Usuario { Nombre = "Ana", CorreoElectronico = "MARIA" + sufijo + "@uh.com", NombreUsuario = "ana" + sufijo, Contrasena = "Segura2026" }, "Segura2026"));
         DebeRechazar("Registro sin usuario ni contraseña", () => usuarios.Registrar(new Usuario { Nombre = "Ana", CorreoElectronico = "ana" + sufijo + "@uh.com" }, ""));
-
-        // ---------- Recuperar contraseña ----------
-        DebeRechazar("Recuperar con correo que no coincide", () => usuarios.RecuperarContrasena("maria." + sufijo, "otro@uh.com", "Nueva2027", "Nueva2027"));
-        DebeRechazar("Recuperar con contraseña débil", () => usuarios.RecuperarContrasena("maria." + sufijo, "maria" + sufijo + "@uh.com", "123", "123"));
-        Prueba("Recuperar contraseña con usuario y correo correctos", () =>
-        {
-            usuarios.RecuperarContrasena("maria." + sufijo, "maria" + sufijo + "@uh.com", "Nueva2027", "Nueva2027");
-            Verificar(usuarios.IniciarSesion("maria." + sufijo, "Nueva2027") != null, "no entra con la nueva");
-            Verificar(usuarios.IniciarSesion("maria." + sufijo, "Segura2026") == null, "todavía entra con la vieja");
-        });
 
         // ---------- Bloqueo por intentos ----------
         Prueba("Después de 5 intentos fallidos el usuario queda bloqueado", () =>
