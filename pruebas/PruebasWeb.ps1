@@ -103,9 +103,6 @@ try {
     Revisar ($html -match 'formato v') 'Formulario de Usuarios rechaza un correo invalido'
 
     # 9) Las tildes se ven bien (sin "Ã" ni "Â") y ninguna pagina usa JavaScript
-    $login = Obtener 'Login.aspx'
-    Revisar (($login -match '¿Tienes cuenta institucional\?') -and ($login -match 'Ingresa aquí') -and -not ($login -match 'Ã|Â')) 'Login.aspx muestra bien las tildes'
-    Revisar ($login -match 'href="#ingreso" class="btn-institucional"') 'El boton "Ingresa aqui" abre el formulario de login'
     foreach ($p in @('Login.aspx', 'Registro.aspx', 'Recuperar.aspx', 'Usuarios.aspx', 'Equipos.aspx')) {
         $html = Obtener $p
         Revisar (-not ($html -match '<script|javascript:|__doPostBack|onclick=')) "La pagina $p no usa JavaScript"
@@ -117,6 +114,13 @@ try {
     Revisar ($html -match 'id="btnAcceder"') 'Cerrar sesion vuelve al login'
     $html = Obtener 'Inicio.aspx'
     Revisar ($html -match 'id="btnAcceder"') 'Despues de cerrar sesion ya no se puede entrar a Inicio.aspx'
+
+    # Tildes (ya sin sesion, para que Login.aspx no redirija a Inicio)
+    $login = Obtener 'Login.aspx'
+    $tildes = ($login -match '¿Tienes cuenta institucional\?') -and ($login -match 'Ingresa aquí') -and -not ($login -match 'Ã|Â')
+    if (-not $tildes) { $i = $login.IndexOf('Tienes'); if ($i -ge 0) { Write-Host ("  Texto recibido: " + $login.Substring([Math]::Max(0, $i - 20), 60)) } }
+    Revisar $tildes 'Login.aspx muestra bien las tildes'
+    Revisar ($login -match 'href="#ingreso" class="btn-institucional"') 'El boton "Ingresa aqui" abre el formulario de login'
 
     # 10) Registro de una cuenta nueva desde el login
     $usr = 'web' + (Get-Random -Minimum 10000 -Maximum 99999)
@@ -144,7 +148,7 @@ try {
     Revisar ($html -match 'no coinciden') 'Recuperar rechaza un correo que no es de la cuenta'
     $pag = Obtener 'Recuperar.aspx'
     $html = Postback 'Recuperar.aspx' $pag @{ txtUsuario = $usr; txtCorreo = "$usr@uh.com"; txtNueva = 'Nueva2027'; txtConfirmar = 'Nueva2027'; btnCambiar = 'Cambiar' }
-    Revisar ($html -match 'Contraseña actualizada') 'Recuperar cambia la contrasena y vuelve al login'
+    Revisar (($html -match 'mensaje-exito') -and ($html -match 'id="btnAcceder"')) 'Recuperar cambia la contrasena y vuelve al login'
     $login = Obtener 'Login.aspx'
     $html = Postback 'Login.aspx' $login @{ txtUsuario = $usr; txtContrasena = 'Nueva2027'; btnAcceder = 'Acceder' }
     Revisar ($html -match 'Bienvenido, Ana Web') 'Entra con la contrasena nueva'
