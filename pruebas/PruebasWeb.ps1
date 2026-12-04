@@ -122,6 +122,11 @@ try {
     Revisar $tildes 'Login.aspx muestra bien las tildes'
     Revisar ($login -match 'href="#ingreso" class="btn-institucional"') 'El boton "Ingresa aqui" abre el formulario de login'
 
+    # Registro.aspx muestra el formulario (CSS nuevo, con version para que el navegador no use uno viejo)
+    $reg = Obtener 'Registro.aspx'
+    $css = Obtener 'css/styles.css?v=3'
+    Revisar (($reg -match 'css/styles\.css\?v=') -and ($reg -match 'login-container visible') -and ($css -match '\.login-container\.visible')) 'Registro.aspx carga el CSS que muestra el formulario'
+
     # 10) Registro de una cuenta nueva desde el login
     $usr = 'web' + (Get-Random -Minimum 10000 -Maximum 99999)
     $pag = Obtener 'Registro.aspx'
