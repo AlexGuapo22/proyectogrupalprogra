@@ -143,11 +143,15 @@ public static class PruebasLogica
         // ---------- Bloqueo por intentos ----------
         Prueba("Después de 5 intentos fallidos el usuario queda bloqueado", () =>
         {
-            for (int i = 0; i < 5; i++) usuarios.IniciarSesion("maria." + sufijo, "Mala" + i + "xx");
+            // Usuario nuevo, sin intentos previos: 5 fallos seguidos.
+            string bloq = "bloq" + sufijo;
+            usuarios.Agregar(new Usuario { Nombre = "Bloqueo Prueba", CorreoElectronico = bloq + "@uh.com", NombreUsuario = bloq, Contrasena = "Nueva2027" });
+            for (int i = 0; i < 5; i++) Verificar(usuarios.IniciarSesion(bloq, "Mala" + i + "xx") == null, "aceptó una contraseña mala");
             bool bloqueado = false;
-            try { usuarios.IniciarSesion("maria." + sufijo, "Nueva2027"); }
+            try { usuarios.IniciarSesion(bloq, "Nueva2027"); }
             catch (NegocioException) { bloqueado = true; }
-            Verificar(bloqueado, "no se bloqueó");
+            Verificar(bloqueado, "no se bloqueó (ni con la contraseña correcta)");
+            usuarios.Eliminar(usuarios.Listar().First(x => x.NombreUsuario == bloq).UsuarioID);
         });
         Prueba("Borrar el usuario registrado", () => usuarios.Eliminar(reg));
 
