@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Web.UI;
 
@@ -23,7 +23,7 @@ namespace ProyectoGrupal
             lblUsuario.Text = Server.HtmlEncode(Convert.ToString(Session["Usuario"]));
         }
 
-        protected void lnkSalir_Click(object sender, EventArgs e)
+        protected void btnSalir_Click(object sender, EventArgs e)
         {
             Session.Clear();
             Session.Abandon();

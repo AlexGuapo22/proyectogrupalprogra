@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text.RegularExpressions;
 
 namespace ProyectoGrupal.Logica
@@ -7,6 +7,60 @@ namespace ProyectoGrupal.Logica
     {
         private static readonly Regex PatronCorreo = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
         private static readonly Regex PatronTelefono = new Regex(@"^[0-9+\-\s()]+$");
+        // Letras (con tildes y ñ), espacios, apóstrofo, punto y guion. Debe empezar con letra.
+        private static readonly Regex PatronNombrePersona = new Regex(@"^\p{L}[\p{L} '.\-]*$");
+        // Usuario: 3 a 30 caracteres, solo letras sin tilde, números, punto, guion y guion bajo.
+        private static readonly Regex PatronNombreUsuario = new Regex(@"^[A-Za-z0-9._\-]{3,30}$");
+
+        /// <summary>Nombre de una persona: obligatorio, 2 a 100 caracteres, sin números ni símbolos.</summary>
+        public static string NombrePersona(string nombre)
+        {
+            nombre = Texto(nombre, "nombre", 100, true);
+            nombre = Regex.Replace(nombre, @"\s+", " ");
+            if (nombre.Length < 2 || !PatronNombrePersona.IsMatch(nombre))
+            {
+                throw new NegocioException("El nombre solo puede tener letras y espacios (mínimo 2 caracteres).");
+            }
+            return nombre;
+        }
+
+        public static string NombreUsuario(string nombreUsuario)
+        {
+            nombreUsuario = Texto(nombreUsuario, "nombre de usuario", 30, true);
+            if (!PatronNombreUsuario.IsMatch(nombreUsuario))
+            {
+                throw new NegocioException("El nombre de usuario debe tener de 3 a 30 caracteres: letras sin tilde, números, punto, guion o guion bajo (sin espacios).");
+            }
+            return nombreUsuario;
+        }
+
+        /// <summary>Contraseña nueva: 8 a 64 caracteres, al menos una letra y un número, sin espacios.</summary>
+        public static void ContrasenaNueva(string contrasena)
+        {
+            if (string.IsNullOrEmpty(contrasena))
+            {
+                throw new NegocioException("Debe escribir una contraseña.");
+            }
+            if (contrasena.Length < 8 || contrasena.Length > 64)
+            {
+                throw new NegocioException("La contraseña debe tener entre 8 y 64 caracteres.");
+            }
+
+            bool letra = false, numero = false;
+            foreach (char c in contrasena)
+            {
+                if (char.IsWhiteSpace(c) || char.IsControl(c))
+                {
+                    throw new NegocioException("La contraseña no puede tener espacios.");
+                }
+                if (char.IsLetter(c)) letra = true;
+                if (char.IsDigit(c)) numero = true;
+            }
+            if (!letra || !numero)
+            {
+                throw new NegocioException("La contraseña debe tener al menos una letra y un número.");
+            }
+        }
 
         /// <summary>Recorta espacios, valida largo y devuelve el texto limpio (o null si quedó vacío).</summary>
         public static string Texto(string valor, string campo, int maximo, bool obligatorio)

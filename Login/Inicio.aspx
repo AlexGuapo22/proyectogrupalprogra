@@ -1,4 +1,4 @@
-<%@ Page Title="Inicio | Proyecto Grupal" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inicio.aspx.cs" Inherits="ProyectoGrupal.Inicio" %>
+﻿<%@ Page Title="Inicio | Proyecto Grupal" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inicio.aspx.cs" Inherits="ProyectoGrupal.Inicio" %>
 
 <asp:Content ID="Contenido" ContentPlaceHolderID="MainContent" runat="server">
 

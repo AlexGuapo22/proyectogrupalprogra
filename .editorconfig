@@ -1,0 +1,6 @@
+# Visual Studio guarda estos archivos en UTF-8 con BOM, así las tildes y la ñ
+# se ven bien en todas las computadoras Windows.
+root = true
+
+[*.{cs,aspx,master,css,js,html,config,sql,ps1,csproj}]
+charset = utf-8-bom

@@ -1,4 +1,4 @@
-<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="ProyectoGrupal.Login" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="ProyectoGrupal.Login" %>
 
 <!DOCTYPE html>
 <html lang="es">
@@ -24,11 +24,11 @@
 
                 <p class="tarjeta-texto"><strong>¿Tienes cuenta institucional?</strong></p>
 
-                <a href="#" class="btn-institucional">Ingresa aquí</a>
+                <a href="#ingreso" class="btn-institucional">Ingresa aquí</a>
 
                 <div class="tarjeta-divisor"></div>
 
-                <a href="#ingreso" class="btn-alterno">Ingreso alterno</a>
+                <a href="Registro.aspx" class="btn-alterno">Crear una cuenta</a>
             </section>
 
             <!-- ===== Formulario de login (Ingreso alterno) ===== -->
@@ -49,15 +49,15 @@
                     <div class="login-form">
                         <div class="form-group">
                             <label for="txtUsuario" class="form-label">Nombre de usuario</label>
-                            <asp:TextBox ID="txtUsuario" runat="server" CssClass="form-control"
-                                placeholder="Nombre de usuario" autocomplete="username" />
+                            <asp:TextBox ID="txtUsuario" runat="server" CssClass="form-control" MaxLength="50"
+                                placeholder="Nombre de usuario" autocomplete="username" spellcheck="false" autocapitalize="none" />
                         </div>
 
                         <div class="form-group">
                             <label for="txtContrasena" class="form-label">Contraseña</label>
                             <div class="password-field">
                                 <asp:TextBox ID="txtContrasena" runat="server" CssClass="form-control"
-                                    TextMode="Password" placeholder="Contraseña" autocomplete="current-password" />
+                                    TextMode="Password" MaxLength="100" placeholder="Contraseña" autocomplete="current-password" />
                                 <span class="icono-ojo" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </span>
@@ -65,7 +65,7 @@
                         </div>
 
                         <div class="form-group olvido">
-                            <a href="#">¿Olvidó su contraseña?</a>
+                            <a href="Recuperar.aspx">¿Olvidó su contraseña?</a>
                         </div>
 
                         <asp:Label ID="lblMensaje" runat="server" CssClass="mensaje" Visible="false" />
@@ -76,19 +76,7 @@
                         </div>
                     </div>
 
-                    <div class="proveedores">
-                        <h2 class="login-heading">O inicie sesión con su cuenta</h2>
-                        <div class="proveedores-btns">
-                            <a href="#" class="btn-proveedor" title="Conexión OpenID">
-                                <img src="img/office365.svg" alt="" width="24" height="24" />
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="cookies-section">
-                        <a href="#">Español - Internacional (es) ▾</a>
-                        <a href="#">Aviso de Cookies</a>
-                    </div>
+                    <p class="registro-link">¿No tiene cuenta? <a href="Registro.aspx">Regístrese aquí</a></p>
 
                     <div class="custom-back-link">
                         <a href="#inicio">&larr; Regresar</a>

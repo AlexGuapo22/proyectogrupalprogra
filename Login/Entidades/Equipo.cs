@@ -1,4 +1,4 @@
-namespace ProyectoGrupal.Entidades
+﻿namespace ProyectoGrupal.Entidades
 {
     public class Equipo
     {

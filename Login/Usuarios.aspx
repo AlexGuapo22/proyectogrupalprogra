@@ -1,4 +1,4 @@
-<%@ Page Title="Usuarios | Proyecto Grupal" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Usuarios.aspx.cs" Inherits="ProyectoGrupal.Usuarios" %>
+﻿<%@ Page Title="Usuarios | Proyecto Grupal" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Usuarios.aspx.cs" Inherits="ProyectoGrupal.Usuarios" %>
 
 <asp:Content ID="Contenido" ContentPlaceHolderID="MainContent" runat="server">
 
@@ -31,11 +31,12 @@
         <asp:Panel ID="pnlAcceso" runat="server" CssClass="campos">
             <div class="campo">
                 <label for="<%= txtNombreUsuario.ClientID %>">Nombre de usuario</label>
-                <asp:TextBox ID="txtNombreUsuario" runat="server" CssClass="control" MaxLength="50" autocomplete="off" />
+                <asp:TextBox ID="txtNombreUsuario" runat="server" CssClass="control" MaxLength="30" autocomplete="off" />
             </div>
             <div class="campo">
                 <label for="<%= txtContrasena.ClientID %>">Contraseña</label>
-                <asp:TextBox ID="txtContrasena" runat="server" CssClass="control" MaxLength="100" TextMode="Password" autocomplete="new-password" />
+                <asp:TextBox ID="txtContrasena" runat="server" CssClass="control" MaxLength="64" TextMode="Password" autocomplete="new-password" />
+                <small class="ayuda">Mínimo 8 caracteres, con al menos una letra y un número.</small>
             </div>
         </asp:Panel>
 
@@ -58,11 +59,10 @@
                     <asp:BoundField DataField="NombreUsuario" HeaderText="Usuario" />
                     <asp:TemplateField HeaderText="Acciones">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="Editar" CommandArgument='<%# Eval("UsuarioID") %>'
-                                CssClass="enlace" CausesValidation="false">Editar</asp:LinkButton>
-                            <asp:LinkButton runat="server" CommandName="Eliminar" CommandArgument='<%# Eval("UsuarioID") %>'
-                                CssClass="enlace enlace-peligro" CausesValidation="false"
-                                OnClientClick="return confirm('¿Eliminar este usuario?');">Eliminar</asp:LinkButton>
+                            <asp:Button runat="server" CommandName="Editar" CommandArgument='<%# Eval("UsuarioID") %>'
+                                CssClass="enlace" CausesValidation="false" Text="Editar" UseSubmitBehavior="true" />
+                            <asp:Button runat="server" CommandName="Eliminar" CommandArgument='<%# Eval("UsuarioID") %>'
+                                CssClass="enlace enlace-peligro" CausesValidation="false" Text="Eliminar" UseSubmitBehavior="true" />
                         </ItemTemplate>
                     </asp:TemplateField>
                 </Columns>

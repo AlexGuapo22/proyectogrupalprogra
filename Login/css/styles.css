@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Login - réplica del estilo de emprove.uh.ac.cr
    ========================================================= */
 
@@ -413,4 +413,46 @@ a {
   .loginform {
     padding: 28px 20px;
   }
+}
+
+/* =========================================================
+   Registro, recuperar contraseña y detalles del formulario
+   ========================================================= */
+.login-container.visible {
+  display: block;
+}
+
+
+.ayuda {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #6a737b;
+}
+
+.opcional {
+  font-weight: 400;
+  color: #6a737b;
+}
+
+.registro-link {
+  margin-top: -1rem;
+  text-align: center;
+  font-size: 14px;
+  color: var(--texto);
+}
+
+.registro-link a {
+  font-weight: 600;
+  color: var(--azul-btn);
+}
+
+.registro-link a:hover {
+  text-decoration: underline;
+}
+
+/* El navegador marca en rojo lo que no cumple el formato después de escribir */
+.form-control:user-invalid {
+  border-color: #dc3545;
 }
